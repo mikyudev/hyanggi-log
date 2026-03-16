@@ -2,16 +2,12 @@ package com.example.fragrance.connectionTest.controller;
 
 import com.example.fragrance.connectionTest.mapper.ConnectionTestMapper;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
+
 import org.springframework.data.redis.core.StringRedisTemplate;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.client.RestTemplate;
 
 import java.util.HashMap;
 import java.util.List;
@@ -26,30 +22,22 @@ public class ConnectionTestController {
 	private final ConnectionTestMapper connectionTestMapper;
 	private final StringRedisTemplate redisTemplate;
 
-	@Value("${spring.ai.vectorstore.chroma.client.host}")
-	private String chromaHost;
-
-	@Value("${spring.ai.vectorstore.chroma.client.port}")
-	private int chromaPort;
-
 	// GET /api/test/all
-	// mysql, redis, chromadb 컨테이너 연결 테스트
+	// postgres, redis 연결 테스트
 	@GetMapping("/all")
 	public ResponseEntity<Map<String, Object>> testAll() {
 		Map<String, Object> result = new HashMap<>();
-		result.put("mysql", testMySQL());
+		result.put("postgres", testPostgres());
 		result.put("redis", testRedis());
-		result.put("chromadb", testChromaDB());
 		return ResponseEntity.ok(result);
 	}
 
-	// mysql 테이블 목록 조회
-	@GetMapping("/mysql")
-	public ResponseEntity<Map<String, Object>> testMySQLEndpoint() {
-		return ResponseEntity.ok(testMySQL());
+	@GetMapping("/postgres")
+	public ResponseEntity<Map<String, Object>> testPostgresEndpoint() {
+		return ResponseEntity.ok(testPostgres());
 	}
 
-	private Map<String, Object> testMySQL() {
+	private Map<String, Object> testPostgres() {
 		Map<String, Object> result = new HashMap<>();
 		try {
 			List<String> tables = connectionTestMapper.showTables();
@@ -89,30 +77,4 @@ public class ConnectionTestController {
 		return result;
 	}
 
-	// chromadb heartbeat 호출
-	@GetMapping("/chromadb")
-	public ResponseEntity<Map<String, Object>> testChromaDBEndpoint() {
-		return ResponseEntity.ok(testChromaDB());
-	}
-
-	private Map<String, Object> testChromaDB() {
-		Map<String, Object> result = new HashMap<>();
-		try {
-			String url = String.format("%s:%d/api/v2/tenants/default_tenant/databases/default_database/collections", chromaHost, chromaPort);
-
-			RestTemplate restTemplate = new RestTemplate();
-			HttpEntity<Void> entity = new HttpEntity<>(new HttpHeaders());
-
-			ResponseEntity<String> response = restTemplate.exchange(
-				url, HttpMethod.GET, entity, String.class
-			);
-
-			result.put("status", response.getStatusCode().is2xxSuccessful() ? "ok" : "fail");
-			result.put("collections", response.getBody());
-		} catch (Exception e) {
-			result.put("status", "fail");
-			result.put("error", e.getMessage());
-		}
-		return result;
-	}
 }

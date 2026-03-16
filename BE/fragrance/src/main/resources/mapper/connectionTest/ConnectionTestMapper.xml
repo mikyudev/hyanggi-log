@@ -3,6 +3,10 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.example.fragrance.connectionTest.mapper.ConnectionTestMapper">
     <select id="showTables" resultType="string">
-        SHOW TABLES
+        SELECT table_name
+        FROM information_schema.tables
+        WHERE table_schema = 'public'
+        AND table_type = 'BASE TABLE'
+        ORDER BY table_name
     </select>
 </mapper>
