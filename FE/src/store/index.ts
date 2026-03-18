@@ -42,9 +42,18 @@ export const useUserStore = () =>
 
 export const usePerfumeStore = () =>
   useAppStore((s) => ({
-    selectedPerfumeId: s.selectedPerfumeId, savedPerfumes: s.savedPerfumes, myCollection: s.myCollection,
+    selectedPerfumeId: s.selectedPerfumeId,
+    perfumeDetail: s.perfumeDetail,
+    searchResults: s.searchResults,
+    savedPerfumes: s.savedPerfumes,
+    myCollection: s.myCollection,
+    isLoading: s.isLoading,
     setSelectedPerfumeId: s.setSelectedPerfumeId,
-    toggleSavedPerfume: s.toggleSavedPerfume, toggleMyCollection: s.toggleMyCollection,
+    searchPerfumes: s.searchPerfumes,
+    fetchPerfumeDetail: s.fetchPerfumeDetail,
+    likePerfume: s.likePerfume,
+    collectPerfume: s.collectPerfume,
+    submitReview: s.submitReview,
   }));
 
 export const useRecommendationStore = () =>

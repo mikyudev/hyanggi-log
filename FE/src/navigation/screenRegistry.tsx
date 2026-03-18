@@ -39,8 +39,6 @@ import { MyPage }              from '../pages/mypage/MyPage';
 import { TasteProfile }        from '../pages/mypage/TasteProfile';
 import { HistoryScreen }       from '../pages/mypage/HistoryScreen';
 import { SettingsScreen }      from '../pages/mypage/SettingsScreen';
-import type { Perfume }        from '../types';
-
 // ─── Handlers 타입 ────────────────────────────────────
 export interface ScreenHandlers {
   onLaunchComplete: () => void;
@@ -56,7 +54,6 @@ export interface ScreenHandlers {
 export function renderScreen(
   screen: Screen,
   handlers: ScreenHandlers,
-  selectedPerfume?: Perfume | null,
 ): React.ReactNode {
   const { onLaunchComplete, onOnboardingComplete, onProfileComplete,
           onEmotionComplete, onAnalyzingComplete, navigateTo, goBack } = handlers;
@@ -105,9 +102,7 @@ export function renderScreen(
 
     // 향수 탐색
     case 'detail':
-      return selectedPerfume
-        ? <PerfumeDetail perfume={selectedPerfume} onBack={goBack} />
-        : null;
+      return <PerfumeDetail onBack={goBack} />;
     case 'collection':
       return <CollectionScreen />;
     case 'my-collection':

@@ -3,10 +3,11 @@
  *
  * 모든 API 요청은 이 client를 통해 이루어집니다.
  * BASE_URL은 환경 변수로 관리합니다.
+ * Authorization 헤더는 Zustand store의 accessToken을 자동으로 주입합니다.
  *
  * 사용 예:
  *   import { apiClient } from './client';
- *   const data = await apiClient.get('/perfumes');
+ *   const data = await apiClient.get('/perfume');
  */
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080';
@@ -18,9 +19,15 @@ type RequestOptions = Omit<RequestInit, 'body'> & {
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { body, headers, ...rest } = options;
 
+  // 순환 참조 방지를 위해 dynamic import로 store에서 토큰 읽기
+  const { useAppStore } = await import('../store');
+  const token = useAppStore.getState().accessToken;
+  const authHeader = token ? { Authorization: `Bearer ${token}` } : {};
+
   const response = await fetch(`${BASE_URL}${path}`, {
     headers: {
       'Content-Type': 'application/json',
+      ...authHeader,
       ...headers,
     },
     body: body !== undefined ? JSON.stringify(body) : undefined,
