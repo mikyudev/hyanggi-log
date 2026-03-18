@@ -17,10 +17,12 @@ export interface PerfumeState {
   likePerfume: (id: number) => Promise<void>;
   collectPerfume: (id: number) => Promise<void>;
   submitReview: (perfumeId: number, rating: number, content: string) => Promise<void>;
+  toggleSavedPerfume: (id: number) => Promise<void>;
+  toggleMyCollection: (id: number) => Promise<void>;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const createPerfumeSlice: StateCreator<any, [], [], PerfumeState> = (set) => ({
+export const createPerfumeSlice: StateCreator<any, [], [], PerfumeState> = (set, get) => ({
   selectedPerfumeId: null,
   perfumeDetail: null,
   searchResults: [],
@@ -79,5 +81,13 @@ export const createPerfumeSlice: StateCreator<any, [], [], PerfumeState> = (set)
 
   submitReview: async (perfumeId, rating, content) => {
     await perfumeApi.writeReview({ perfumeId, rating, content });
+  },
+
+  toggleSavedPerfume: async (id) => {
+    await get().likePerfume(id);
+  },
+
+  toggleMyCollection: async (id) => {
+    await get().collectPerfume(id);
   },
 });
