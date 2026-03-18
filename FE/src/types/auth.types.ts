@@ -1,15 +1,19 @@
 export interface LoginRequest {
-  email: string;
+  id: string;
   password: string;
 }
 
-export interface SignupRequest {
-  email: string;
+export interface LoginData {
+  accessToken: string;
+}
+
+export interface SignupDraft {
+  id: string;
   password: string;
   nickname: string;
 }
 
-export interface AuthResponse {
-  accessToken: string;
-  refreshToken: string;
+export interface SignupRequest extends SignupDraft {
+  age: string;
+  gender: string;
 }
