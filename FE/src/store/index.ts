@@ -1,10 +1,11 @@
 import { create } from 'zustand';
-import { createNavigationSlice, type NavigationState }         from './navigation.store';
-import { createAuthSlice, type AuthState }                     from './auth.store';
-import { createUserSlice, type UserState }                     from './user.store';
-import { createPerfumeSlice, type PerfumeState }               from './perfume.store';
+import { createNavigationSlice, type NavigationState } from './navigation.store';
+import { createAuthSlice, type AuthState } from './auth.store';
+import { createUserSlice, type UserState } from './user.store';
+import { createPerfumeSlice, type PerfumeState } from './perfume.store';
 import { createRecommendationSlice, type RecommendationState } from './recommendation.store';
-import { createDiarySlice, type DiaryState }                   from './diary.store';
+import { createDiarySlice, type DiaryState } from './diary.store';
+import { createMyPageSlice, type MyPageState } from './mypage.store';
 
 export type AppState =
   & NavigationState
@@ -12,53 +13,117 @@ export type AppState =
   & UserState
   & PerfumeState
   & RecommendationState
-  & DiaryState;
+  & DiaryState
+  & MyPageState;
 
-export const useAppStore = create<AppState>()((...a) => ({
-  ...createNavigationSlice(...a),
-  ...createAuthSlice(...a),
-  ...createUserSlice(...a),
-  ...createPerfumeSlice(...a),
-  ...createRecommendationSlice(...a),
-  ...createDiarySlice(...a),
+export const useAppStore = create<AppState>()((...args) => ({
+  ...createNavigationSlice(...args),
+  ...createAuthSlice(...args),
+  ...createUserSlice(...args),
+  ...createPerfumeSlice(...args),
+  ...createRecommendationSlice(...args),
+  ...createDiarySlice(...args),
+  ...createMyPageSlice(...args),
 }));
 
-// 도메인별 선택자 — 컴포넌트에서 필요한 slice만 구독
 export const useNavigationStore = () =>
-  useAppStore((s) => ({
-    screen: s.screen, prevScreen: s.prevScreen, transitionType: s.transitionType,
-    setScreen: s.setScreen, navigateTo: s.navigateTo,
-    pushTo: s.pushTo, sheetTo: s.sheetTo, goBack: s.goBack,
+  useAppStore((state) => ({
+    screen: state.screen,
+    prevScreen: state.prevScreen,
+    transitionType: state.transitionType,
+    setScreen: state.setScreen,
+    navigateTo: state.navigateTo,
+    pushTo: state.pushTo,
+    sheetTo: state.sheetTo,
+    goBack: state.goBack,
   }));
 
 export const useAuthStore = () =>
-  useAppStore((s) => ({
-    hasOnboarded: s.hasOnboarded, isAuthenticated: s.isAuthenticated, accessToken: s.accessToken,
-    setHasOnboarded: s.setHasOnboarded, setAuthenticated: s.setAuthenticated, logout: s.logout,
+  useAppStore((state) => ({
+    hasOnboarded: state.hasOnboarded,
+    isAuthenticated: state.isAuthenticated,
+    accessToken: state.accessToken,
+    signupDraft: state.signupDraft,
+    isAuthReady: state.isAuthReady,
+    isBootstrappingAuth: state.isBootstrappingAuth,
+    setHasOnboarded: state.setHasOnboarded,
+    setAuthenticated: state.setAuthenticated,
+    clearAuthState: state.clearAuthState,
+    setSignupDraft: state.setSignupDraft,
+    clearSignupDraft: state.clearSignupDraft,
+    bootstrapAuth: state.bootstrapAuth,
+    login: state.login,
+    signup: state.signup,
+    logout: state.logout,
   }));
 
 export const useUserStore = () =>
-  useAppStore((s) => ({ profile: s.profile, updateProfile: s.updateProfile }));
+  useAppStore((state) => ({
+    profile: state.profile,
+    updateProfile: state.updateProfile,
+    fetchMe: state.fetchMe,
+    updateMe: state.updateMe,
+    deleteMe: state.deleteMe,
+    resetProfile: state.resetProfile,
+  }));
 
 export const usePerfumeStore = () =>
-  useAppStore((s) => ({
-    selectedPerfumeId: s.selectedPerfumeId, savedPerfumes: s.savedPerfumes, myCollection: s.myCollection,
-    setSelectedPerfumeId: s.setSelectedPerfumeId,
-    toggleSavedPerfume: s.toggleSavedPerfume, toggleMyCollection: s.toggleMyCollection,
+  useAppStore((state) => ({
+    selectedPerfumeId: state.selectedPerfumeId,
+    savedPerfumes: state.savedPerfumes,
+    myCollection: state.myCollection,
+    setSelectedPerfumeId: state.setSelectedPerfumeId,
+    toggleSavedPerfume: state.toggleSavedPerfume,
+    toggleMyCollection: state.toggleMyCollection,
   }));
 
 export const useRecommendationStore = () =>
-  useAppStore((s) => ({
-    recommendationHistory: s.recommendationHistory,
-    selectedHistoryId: s.selectedHistoryId, isGiftMode: s.isGiftMode,
-    setSelectedHistoryId: s.setSelectedHistoryId, setIsGiftMode: s.setIsGiftMode,
-    addRecommendationHistory: s.addRecommendationHistory,
-    deleteRecommendationHistory: s.deleteRecommendationHistory,
+  useAppStore((state) => ({
+    recommendationHistory: state.recommendationHistory,
+    recommendationHistoryPageInfo: state.recommendationHistoryPageInfo,
+    selectedHistoryId: state.selectedHistoryId,
+    selectedRecommendationDetail: state.selectedRecommendationDetail,
+    isGiftMode: state.isGiftMode,
+    loading: state.loading,
+    error: state.error,
+    setSelectedHistoryId: state.setSelectedHistoryId,
+    setIsGiftMode: state.setIsGiftMode,
+    fetchRecommendationHistory: state.fetchRecommendationHistory,
+    fetchRecommendationDetail: state.fetchRecommendationDetail,
+    clearSelectedRecommendationDetail: state.clearSelectedRecommendationDetail,
   }));
 
 export const useDiaryStore = () =>
-  useAppStore((s) => ({
-    diaryEntries: s.diaryEntries, tastingLogs: s.tastingLogs, selectedDiaryId: s.selectedDiaryId,
-    setSelectedDiaryId: s.setSelectedDiaryId, addDiaryEntry: s.addDiaryEntry,
-    updateDiaryEntry: s.updateDiaryEntry, addTastingLog: s.addTastingLog,
+  useAppStore((state) => ({
+    diaryEntries: state.diaryEntries,
+    tastingLogs: state.tastingLogs,
+    selectedDiaryId: state.selectedDiaryId,
+    setSelectedDiaryId: state.setSelectedDiaryId,
+    addDiaryEntry: state.addDiaryEntry,
+    updateDiaryEntry: state.updateDiaryEntry,
+    addTastingLog: state.addTastingLog,
+  }));
+
+export const useMyPageStore = () =>
+  useAppStore((state) => ({
+    likedPerfumes: state.likedPerfumes,
+    likesPageInfo: state.likesPageInfo,
+    myPerfumes: state.myPerfumes,
+    myPerfumesPageInfo: state.myPerfumesPageInfo,
+    myReviews: state.myReviews,
+    myReviewsPageInfo: state.myReviewsPageInfo,
+    recommendationHistory: state.recommendationHistory,
+    recommendationHistoryPageInfo: state.recommendationHistoryPageInfo,
+    selectedRecommendationDetail: state.selectedRecommendationDetail,
+    loading: state.loading,
+    error: state.error,
+    fetchLikes: state.fetchLikes,
+    removeLike: state.removeLike,
+    fetchMyPerfumes: state.fetchMyPerfumes,
+    removeMyPerfume: state.removeMyPerfume,
+    fetchMyReviews: state.fetchMyReviews,
+    fetchRecommendationHistory: state.fetchRecommendationHistory,
+    fetchRecommendationDetail: state.fetchRecommendationDetail,
+    clearSelectedRecommendationDetail: state.clearSelectedRecommendationDetail,
+    resetMyPageState: state.resetMyPageState,
   }));

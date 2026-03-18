@@ -1,50 +1,96 @@
 /**
- * HTTP 클라이언트 기본 설정
+ * Shared HTTP client for the FE project.
  *
- * 모든 API 요청은 이 client를 통해 이루어집니다.
- * BASE_URL은 환경 변수로 관리합니다.
- *
- * 사용 예:
- *   import { apiClient } from './client';
- *   const data = await apiClient.get('/perfumes');
+ * - Uses `VITE_API_BASE_URL` as the API host
+ * - Attaches the current JWT automatically when available
+ * - Handles JSON and FormData request bodies
+ * - Surfaces backend `message` values as thrown errors when possible
  */
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080';
 
-type RequestOptions = Omit<RequestInit, 'body'> & {
+let accessToken: string | null = null;
+
+type RequestOptions = Omit<RequestInit, 'body' | 'headers'> & {
+  auth?: boolean;
   body?: unknown;
+  headers?: HeadersInit;
 };
 
-async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { body, headers, ...rest } = options;
+export function setApiAccessToken(token: string | null) {
+  accessToken = token;
+}
 
-  const response = await fetch(`${BASE_URL}${path}`, {
-    headers: {
-      'Content-Type': 'application/json',
-      ...headers,
-    },
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-    ...rest,
-  });
+function isFormData(value: unknown): value is FormData {
+  return typeof FormData !== 'undefined' && value instanceof FormData;
+}
 
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+async function parseResponseBody<T>(response: Response): Promise<T | undefined> {
+  if (response.status === 204) {
+    return undefined;
   }
 
-  return response.json() as Promise<T>;
+  const text = await response.text();
+  if (!text) {
+    return undefined;
+  }
+
+  const contentType = response.headers.get('content-type')?.toLowerCase() ?? '';
+  if (contentType.includes('application/json')) {
+    return JSON.parse(text) as T;
+  }
+
+  return text as T;
+}
+
+async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const { auth = true, body, headers, ...rest } = options;
+  const requestHeaders = new Headers(headers);
+  const hasFormDataBody = isFormData(body);
+
+  if (!hasFormDataBody && body !== undefined && !requestHeaders.has('Content-Type')) {
+    requestHeaders.set('Content-Type', 'application/json');
+  }
+
+  if (auth && accessToken && !requestHeaders.has('Authorization')) {
+    requestHeaders.set('Authorization', `Bearer ${accessToken}`);
+  }
+
+  const response = await fetch(`${BASE_URL}${path}`, {
+    ...rest,
+    headers: requestHeaders,
+    body: body === undefined
+      ? undefined
+      : hasFormDataBody
+        ? body
+        : JSON.stringify(body),
+  });
+
+  const payload = await parseResponseBody<{ message?: string } & T>(response);
+
+  if (!response.ok) {
+    const message =
+      payload && typeof payload === 'object' && 'message' in payload && typeof payload.message === 'string'
+        ? payload.message
+        : `HTTP ${response.status}: ${response.statusText}`;
+
+    throw new Error(message);
+  }
+
+  return payload as T;
 }
 
 export const apiClient = {
-  get:    <T>(path: string, options?: RequestOptions) =>
+  get: <T>(path: string, options?: RequestOptions) =>
     request<T>(path, { method: 'GET', ...options }),
 
-  post:   <T>(path: string, body?: unknown, options?: RequestOptions) =>
+  post: <T>(path: string, body?: unknown, options?: RequestOptions) =>
     request<T>(path, { method: 'POST', body, ...options }),
 
-  put:    <T>(path: string, body?: unknown, options?: RequestOptions) =>
+  put: <T>(path: string, body?: unknown, options?: RequestOptions) =>
     request<T>(path, { method: 'PUT', body, ...options }),
 
-  patch:  <T>(path: string, body?: unknown, options?: RequestOptions) =>
+  patch: <T>(path: string, body?: unknown, options?: RequestOptions) =>
     request<T>(path, { method: 'PATCH', body, ...options }),
 
   delete: <T>(path: string, options?: RequestOptions) =>
