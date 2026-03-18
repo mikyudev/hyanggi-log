@@ -67,7 +67,20 @@ export const useRecommendationStore = () =>
 
 export const useDiaryStore = () =>
   useAppStore((s) => ({
-    diaryEntries: s.diaryEntries, tastingLogs: s.tastingLogs, selectedDiaryId: s.selectedDiaryId,
-    setSelectedDiaryId: s.setSelectedDiaryId, addDiaryEntry: s.addDiaryEntry,
-    updateDiaryEntry: s.updateDiaryEntry, addTastingLog: s.addTastingLog,
+    diaryEntries: s.diaryEntries,
+    tryDiaryEntries: s.tryDiaryEntries,
+    diaryDetail: s.diaryDetail,
+    tryDiaryDetail: s.tryDiaryDetail,
+    selectedDiaryId: s.selectedDiaryId,
+    selectedTryDiaryId: s.selectedTryDiaryId,
+    isDiaryLoading: s.isDiaryLoading,
+    diaryError: s.diaryError,
+    fetchDiaries: s.fetchDiaries,
+    fetchDiaryDetail: s.fetchDiaryDetail,
+    createDiary: s.createDiary,
+    fetchTryDiaries: s.fetchTryDiaries,
+    fetchTryDiaryDetail: s.fetchTryDiaryDetail,
+    createTryDiary: s.createTryDiary,
+    setSelectedDiaryId: s.setSelectedDiaryId,
+    setSelectedTryDiaryId: s.setSelectedTryDiaryId,
   }));

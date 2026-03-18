@@ -22,15 +22,21 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   // 순환 참조 방지를 위해 dynamic import로 store에서 토큰 읽기
   const { useAppStore } = await import('../store');
   const token = useAppStore.getState().accessToken;
-  const authHeader = token ? { Authorization: `Bearer ${token}` } : {};
+  const authHeader: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
+
+  const isFormData = body instanceof FormData;
+  const contentTypeHeader: Record<string, string> = isFormData
+    ? {}
+    : { 'Content-Type': 'application/json; charset=utf-8' };
 
   const response = await fetch(`${BASE_URL}${path}`, {
     headers: {
-      'Content-Type': 'application/json',
+      // FormData일 때는 Content-Type 생략 (브라우저가 boundary 포함해서 자동 설정)
+      ...contentTypeHeader,
       ...authHeader,
-      ...headers,
+      ...(headers as Record<string, string>),
     },
-    body: body !== undefined ? JSON.stringify(body) : undefined,
+    body: isFormData ? body : body !== undefined ? JSON.stringify(body) : undefined,
     ...rest,
   });
 
