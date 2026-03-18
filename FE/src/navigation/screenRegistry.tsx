@@ -8,7 +8,6 @@ import { SignUpScreen } from '../pages/auth/SignUpScreen';
 import { ProfileSetupScreen } from '../pages/auth/ProfileSetupScreen';
 import { RecommendTab } from '../pages/recommendation/RecommendTab';
 import { TextRecommendChoice } from '../pages/recommendation/TextRecommendChoice';
-<<<<<<< HEAD
 import { RecommendPreStep }    from '../pages/recommendation/RecommendPreStep';
 import { EmotionInput }        from '../pages/recommendation/EmotionInput';
 import { AnalyzingScene }      from '../pages/recommendation/AnalyzingScene';
@@ -25,27 +24,6 @@ import { MyPage }              from '../pages/mypage/MyPage';
 import { TasteProfile }        from '../pages/mypage/TasteProfile';
 import { HistoryScreen }       from '../pages/mypage/HistoryScreen';
 import { SettingsScreen }      from '../pages/mypage/SettingsScreen';
-// ─── Handlers 타입 ────────────────────────────────────
-=======
-import { RecommendPreStep } from '../pages/recommendation/RecommendPreStep';
-import { EmotionInput } from '../pages/recommendation/EmotionInput';
-import { AnalyzingScene } from '../pages/recommendation/AnalyzingScene';
-import { ResultsScreen } from '../pages/recommendation/ResultsScreen';
-import { PhotoRecommend } from '../pages/recommendation/PhotoRecommend';
-import { PerfumeDetail } from '../components/perfume/PerfumeDetail';
-import { CollectionScreen } from '../pages/collection/CollectionScreen';
-import { MyCollectionScreen } from '../pages/collection/MyCollectionScreen';
-import { SearchScreen } from '../pages/perfume/SearchPage';
-import { DiaryScreen } from '../pages/diary/DiaryScreen';
-import { DiaryWrite } from '../pages/diary/DiaryWrite';
-import { TastingLogWrite } from '../pages/diary/TastingLogWrite';
-import { MyPage } from '../pages/mypage/MyPage';
-import { TasteProfile } from '../pages/mypage/TasteProfile';
-import { HistoryScreen } from '../pages/mypage/HistoryScreen';
-import { SettingsScreen } from '../pages/mypage/SettingsScreen';
-import type { Perfume } from '../types';
-
->>>>>>> origin/test/user-api-test
 export interface ScreenHandlers {
   onLaunchComplete: () => void;
   onOnboardingComplete: () => void;

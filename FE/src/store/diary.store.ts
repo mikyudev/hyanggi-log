@@ -62,6 +62,10 @@ export const createDiarySlice: StateCreator<any, [], [], DiaryState> = (set) => 
 
   createDiary: async (body, images) => {
     await diaryApi.createEntry(body, images);
+    try {
+      const res = await diaryApi.getEntries({ page: 1, size: 50 });
+      set({ diaryEntries: res.data.content });
+    } catch { /* 목록 갱신 실패는 무시 */ }
   },
 
   fetchTryDiaries: async (params) => {
@@ -86,5 +90,9 @@ export const createDiarySlice: StateCreator<any, [], [], DiaryState> = (set) => 
 
   createTryDiary: async (body) => {
     await diaryApi.createTryEntry(body);
+    try {
+      const res = await diaryApi.getTryEntries({ page: 1, size: 50 });
+      set({ tryDiaryEntries: res.data.content });
+    } catch { /* 목록 갱신 실패는 무시 */ }
   },
 });

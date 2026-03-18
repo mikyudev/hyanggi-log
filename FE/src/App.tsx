@@ -124,11 +124,7 @@ export default function App() {
     setScreen(tabScreenMap[tab]);
   }, [setScreen]);
 
-<<<<<<< HEAD
   // ─── 렌더링 ───────────────────────────────────────
-=======
-  const selectedPerfume = mockPerfumes.find((perfume) => perfume.id === selectedPerfumeId);
->>>>>>> origin/test/user-api-test
   const showBottomNav = BOTTOM_NAV_SCREENS.includes(screen);
   const variants = useMemo(() => getVariants(transitionType), [transitionType]);
 

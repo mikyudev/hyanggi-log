@@ -112,7 +112,6 @@ export const useDiaryStore = () =>
     tryDiaryEntries: state.tryDiaryEntries,
     diaryDetail: state.diaryDetail,
     tryDiaryDetail: state.tryDiaryDetail,
-    tastingLogs: state.tastingLogs,
     selectedDiaryId: state.selectedDiaryId,
     selectedTryDiaryId: state.selectedTryDiaryId,
     isDiaryLoading: state.isDiaryLoading,
@@ -125,9 +124,6 @@ export const useDiaryStore = () =>
     createTryDiary: state.createTryDiary,
     setSelectedDiaryId: state.setSelectedDiaryId,
     setSelectedTryDiaryId: state.setSelectedTryDiaryId,
-    addDiaryEntry: state.addDiaryEntry,
-    updateDiaryEntry: state.updateDiaryEntry,
-    addTastingLog: state.addTastingLog,
   }));
 
 export const useMyPageStore = () =>
