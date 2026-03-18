@@ -14,7 +14,6 @@ import { AnimatePresence, motion } from 'motion/react';
 import { MobileFrame } from './components/layout/MobileFrame';
 import { BottomNav, type TabId } from './components/layout/BottomNav';
 import { useAppStore } from './store';
-import { mockPerfumes } from './constants/perfumes';
 import { tabVariants, pushVariants, sheetVariants, fadeVariants } from './motion';
 import type { TransitionType } from './types';
 import {
@@ -86,7 +85,6 @@ export default function App() {
   }, [setScreen]);
 
   // ─── 렌더링 ───────────────────────────────────────
-  const selectedPerfume = mockPerfumes.find((p) => p.id === selectedPerfumeId);
   const showBottomNav = BOTTOM_NAV_SCREENS.includes(screen);
   const variants = useMemo(() => getVariants(transitionType), [transitionType]);
 
@@ -102,7 +100,7 @@ export default function App() {
             exit={variants.exit}
             transition={variants.transition}
           >
-            {renderScreen(screen, handlers, selectedPerfume)}
+            {renderScreen(screen, handlers)}
           </motion.div>
         </AnimatePresence>
 
