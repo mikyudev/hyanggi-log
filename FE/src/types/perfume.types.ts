@@ -35,6 +35,7 @@ export interface PerfumeNotes {
   top: string[];
   middle: string[];
   base: string[];
+  single: string[];
 }
 
 export interface PerfumeReview {
