@@ -197,7 +197,7 @@ export function PhotoRecommend() {
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.5 + i * 0.1 }}
-                      onClick={() => { setSelectedPerfumeId(p.id); navigateTo('detail'); }}
+                      onClick={() => { setSelectedPerfumeId(Number(p.id)); navigateTo('detail'); }}
                     >
                       <div className="w-16 h-16 rounded-xl overflow-hidden shrink-0">
                         <ImageWithFallback src={p.image} alt={p.name} className="w-full h-full object-cover" />

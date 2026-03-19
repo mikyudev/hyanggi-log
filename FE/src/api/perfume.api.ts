@@ -8,8 +8,8 @@ import type {
   ReviewRequest,
   GetPerfumeListResponse,
   GetPerfumeDetailResponse,
-  BaseResponse,
 } from '../types/perfume.types';
+import type { BaseResponse } from '../types/api.types';
 import { apiClient } from './client';
 
 export const perfumeApi = {
