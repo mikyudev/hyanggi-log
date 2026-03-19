@@ -92,18 +92,16 @@ export const usePerfumeStore = () =>
 
 export const useRecommendationStore = () =>
   useAppStore((state) => ({
-    recommendationHistory: state.recommendationHistory,
-    recommendationHistoryPageInfo: state.recommendationHistoryPageInfo,
-    selectedHistoryId: state.selectedHistoryId,
-    selectedRecommendationDetail: state.selectedRecommendationDetail,
-    isGiftMode: state.isGiftMode,
-    loading: state.loading,
+    textResult: state.textResult,
+    imageResult: state.imageResult,
+    isLoading: state.isLoading,
     error: state.error,
+    selectedHistoryId: state.selectedHistoryId,
+    isGiftMode: state.isGiftMode,
     setSelectedHistoryId: state.setSelectedHistoryId,
     setIsGiftMode: state.setIsGiftMode,
-    fetchRecommendationHistory: state.fetchRecommendationHistory,
-    fetchRecommendationDetail: state.fetchRecommendationDetail,
-    clearSelectedRecommendationDetail: state.clearSelectedRecommendationDetail,
+    recommendByText: state.recommendByText,
+    recommendByImage: state.recommendByImage,
   }));
 
 export const useDiaryStore = () =>

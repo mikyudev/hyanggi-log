@@ -1,14 +1,6 @@
-// ── 공통 응답 래퍼 ────────────────────────────────────────
-export interface BaseResponse {
-  status: number;
-  message: string;
-}
+import type { BaseResponse, DataResponse } from './api.types';
 
-export interface DataResponse<T> extends BaseResponse {
-  data: T;
-}
-
-export interface PageInfo {
+export interface DiaryPageInfo {
   totalElements: number;
   totalPages: number;
   currentPage: number;
@@ -59,7 +51,7 @@ export interface DiaryListItem {
 
 export interface DiaryListData {
   content: DiaryListItem[];
-  pageInfo: PageInfo;
+  pageInfo: DiaryPageInfo;
 }
 
 export interface DiaryImage {
@@ -96,7 +88,7 @@ export interface TryDiaryListItem {
 
 export interface TryDiaryListData {
   content: TryDiaryListItem[];
-  pageInfo: PageInfo;
+  pageInfo: DiaryPageInfo;
 }
 
 export interface TryItem {

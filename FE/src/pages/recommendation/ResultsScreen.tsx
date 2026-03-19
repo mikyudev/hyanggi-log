@@ -334,7 +334,7 @@ export function ResultsScreen() {
     : profile.moodKeywords.slice(0, 3);
 
   const handleViewMockDetail = (id: string) => {
-    setSelectedPerfumeId(id);
+    setSelectedPerfumeId(Number(id));
     useAppStore.getState().pushTo('detail');
   };
 
@@ -345,7 +345,7 @@ export function ResultsScreen() {
       return;
     }
 
-    setSelectedPerfumeId(matchedPerfume.id);
+    setSelectedPerfumeId(Number(matchedPerfume.id));
     useAppStore.getState().pushTo('detail');
   };
 
