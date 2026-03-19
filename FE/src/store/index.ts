@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { useShallow } from "zustand/react/shallow";
 import {
   createNavigationSlice,
   type NavigationState,
@@ -32,7 +33,7 @@ export const useAppStore = create<AppState>()((...args) => ({
 }));
 
 export const useNavigationStore = () =>
-  useAppStore((state) => ({
+  useAppStore(useShallow((state) => ({
     screen: state.screen,
     prevScreen: state.prevScreen,
     transitionType: state.transitionType,
@@ -41,10 +42,10 @@ export const useNavigationStore = () =>
     pushTo: state.pushTo,
     sheetTo: state.sheetTo,
     goBack: state.goBack,
-  }));
+  })));
 
 export const useAuthStore = () =>
-  useAppStore((state) => ({
+  useAppStore(useShallow((state) => ({
     hasOnboarded: state.hasOnboarded,
     isAuthenticated: state.isAuthenticated,
     accessToken: state.accessToken,
@@ -60,20 +61,20 @@ export const useAuthStore = () =>
     login: state.login,
     signup: state.signup,
     logout: state.logout,
-  }));
+  })));
 
 export const useUserStore = () =>
-  useAppStore((state) => ({
+  useAppStore(useShallow((state) => ({
     profile: state.profile,
     updateProfile: state.updateProfile,
     fetchMe: state.fetchMe,
     updateMe: state.updateMe,
     deleteMe: state.deleteMe,
     resetProfile: state.resetProfile,
-  }));
+  })));
 
 export const usePerfumeStore = () =>
-  useAppStore((state) => ({
+  useAppStore(useShallow((state) => ({
     selectedPerfumeId: state.selectedPerfumeId,
     perfumeDetail: state.perfumeDetail,
     searchResults: state.searchResults,
@@ -88,10 +89,10 @@ export const usePerfumeStore = () =>
     submitReview: state.submitReview,
     toggleSavedPerfume: state.toggleSavedPerfume,
     toggleMyCollection: state.toggleMyCollection,
-  }));
+  })));
 
 export const useRecommendationStore = () =>
-  useAppStore((state) => ({
+  useAppStore(useShallow((state) => ({
     textResult: state.textResult,
     imageResult: state.imageResult,
     isLoading: state.isLoading,
@@ -102,10 +103,10 @@ export const useRecommendationStore = () =>
     setIsGiftMode: state.setIsGiftMode,
     recommendByText: state.recommendByText,
     recommendByImage: state.recommendByImage,
-  }));
+  })));
 
 export const useDiaryStore = () =>
-  useAppStore((state) => ({
+  useAppStore(useShallow((state) => ({
     diaryEntries: state.diaryEntries,
     tryDiaryEntries: state.tryDiaryEntries,
     diaryDetail: state.diaryDetail,
@@ -122,10 +123,10 @@ export const useDiaryStore = () =>
     createTryDiary: state.createTryDiary,
     setSelectedDiaryId: state.setSelectedDiaryId,
     setSelectedTryDiaryId: state.setSelectedTryDiaryId,
-  }));
+  })));
 
 export const useMyPageStore = () =>
-  useAppStore((state) => ({
+  useAppStore(useShallow((state) => ({
     likedPerfumes: state.likedPerfumes,
     likesPageInfo: state.likesPageInfo,
     myPerfumes: state.myPerfumes,
@@ -146,4 +147,4 @@ export const useMyPageStore = () =>
     fetchRecommendationDetail: state.fetchRecommendationDetail,
     clearSelectedRecommendationDetail: state.clearSelectedRecommendationDetail,
     resetMyPageState: state.resetMyPageState,
-  }));
+  })));

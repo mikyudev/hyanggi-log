@@ -211,12 +211,8 @@ export function PhotoRecommend() {
                   ))}
                 </div>
 
-                {/* Save/Compare actions */}
+                {/* Compare actions */}
                 <div className="flex gap-3 mt-4">
-                  <button className="flex-1 py-3 rounded-2xl border border-[#E8E6E1] text-[#8A8680]"
-                    style={{ fontSize: '0.875rem' }}>
-                    이 추천 저장하기
-                  </button>
                   <button className="flex-1 py-3 rounded-2xl bg-[#1A1A1A] text-white"
                     style={{ fontSize: '0.875rem' }}
                     onClick={() => navigateTo('emotion')}>
