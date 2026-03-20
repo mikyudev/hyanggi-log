@@ -17,6 +17,6 @@ export const createAuthSlice: StateCreator<any, [], [], AuthState> = (set) => ({
   accessToken: null,
 
   setHasOnboarded: (v: boolean) => set({ hasOnboarded: v }),
-  setAuthenticated: (token: string) => set({ isAuthenticated: true, accessToken: token }),
-  logout: () => set({ isAuthenticated: false, accessToken: null }),
+  setAuthenticated: (token: string) => set({ accessToken: token, isAuthenticated: true }),
+  logout: () => set({ accessToken: null, isAuthenticated: false }),
 });

@@ -1,16 +1,9 @@
 /**
- * App.tsx — 앱 셸 (Application Shell)
- *
- * 이 파일의 책임은 딱 세 가지입니다:
- *  1. 현재 화면(screen)에 맞는 컴포넌트를 렌더링한다 → screenRegistry
- *  2. 화면 전환 애니메이션을 처리한다 → motion variants
- *  3. BottomNav 표시 여부를 결정하고 탭 전환을 처리한다
- *
- * 비즈니스 로직은 store 슬라이스로,
- * 화면 매핑은 navigation/screenRegistry로 이동했습니다.
+ * App.tsx application shell
  */
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { authApi } from './api';
 import { MobileFrame } from './components/layout/MobileFrame';
 import { BottomNav, type TabId } from './components/layout/BottomNav';
 import { useAppStore } from './store';
@@ -38,15 +31,82 @@ export default function App() {
     screen, setScreen, navigateTo, goBack,
     selectedPerfumeId, transitionType,
     hasOnboarded, setHasOnboarded,
+    isAuthenticated, setAuthenticated, logout, updateProfile,
   } = useAppStore();
 
-  // ─── 화면 전환 핸들러 ─────────────────────────────
+  const [hasCompletedLaunch, setHasCompletedLaunch] = useState(false);
+  const [hasHydrated, setHasHydrated] = useState(useAppStore.persist.hasHydrated());
+  const [isAuthReady, setIsAuthReady] = useState(false);
+
+  useEffect(() => {
+    const unsubscribe = useAppStore.persist.onFinishHydration(() => {
+      setHasHydrated(true);
+    });
+
+    setHasHydrated(useAppStore.persist.hasHydrated());
+
+    return unsubscribe;
+  }, []);
+
+  useEffect(() => {
+    if (!hasHydrated) {
+      return;
+    }
+
+    let isCancelled = false;
+
+    const restoreAuthentication = async () => {
+      const storedToken = useAppStore.getState().accessToken;
+
+      if (!storedToken) {
+        logout();
+        if (!isCancelled) {
+          setIsAuthReady(true);
+        }
+        return;
+      }
+
+      try {
+        const me = await authApi.getMe();
+
+        if (isCancelled) {
+          return;
+        }
+
+        setAuthenticated(storedToken);
+        updateProfile({ nickname: me.nickname ?? '' });
+      } catch {
+        if (!isCancelled) {
+          logout();
+        }
+      } finally {
+        if (!isCancelled) {
+          setIsAuthReady(true);
+        }
+      }
+    };
+
+    void restoreAuthentication();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [hasHydrated, logout, setAuthenticated, updateProfile]);
+
   const onLaunchComplete = useCallback(() => {
-    setScreen(hasOnboarded ? 'home' : 'onboarding');
-  }, [hasOnboarded, setScreen]);
+    setHasCompletedLaunch(true);
+  }, []);
 
   const onOnboardingComplete = useCallback(() => {
     setScreen('auth-entry');
+  }, [setScreen]);
+
+  const onLoginComplete = useCallback(() => {
+    setScreen(hasOnboarded ? 'home' : 'profile');
+  }, [hasOnboarded, setScreen]);
+
+  const onSignupComplete = useCallback(() => {
+    setScreen('login');
   }, [setScreen]);
 
   const onProfileComplete = useCallback(() => {
@@ -62,19 +122,41 @@ export default function App() {
     setScreen('results');
   }, [setScreen]);
 
-  // screenRegistry에 전달할 핸들러 묶음
+  useEffect(() => {
+    if (!hasCompletedLaunch || !isAuthReady || screen !== 'launch') {
+      return;
+    }
+
+    if (isAuthenticated) {
+      setScreen(hasOnboarded ? 'home' : 'profile');
+      return;
+    }
+
+    setScreen(hasOnboarded ? 'auth-entry' : 'onboarding');
+  }, [hasCompletedLaunch, hasOnboarded, isAuthenticated, isAuthReady, screen, setScreen]);
+
   const handlers = useMemo(() => ({
     onLaunchComplete,
     onOnboardingComplete,
+    onLoginComplete,
+    onSignupComplete,
     onProfileComplete,
     onEmotionComplete,
     onAnalyzingComplete,
     navigateTo,
     goBack,
-  }), [onLaunchComplete, onOnboardingComplete, onProfileComplete,
-      onEmotionComplete, onAnalyzingComplete, navigateTo, goBack]);
+  }), [
+    onLaunchComplete,
+    onOnboardingComplete,
+    onLoginComplete,
+    onSignupComplete,
+    onProfileComplete,
+    onEmotionComplete,
+    onAnalyzingComplete,
+    navigateTo,
+    goBack,
+  ]);
 
-  // ─── 탭 전환 ──────────────────────────────────────
   const handleTabChange = useCallback((tab: TabId) => {
     const tabScreenMap: Record<TabId, Parameters<typeof setScreen>[0]> = {
       home:   'home',
@@ -85,8 +167,7 @@ export default function App() {
     setScreen(tabScreenMap[tab]);
   }, [setScreen]);
 
-  // ─── 렌더링 ───────────────────────────────────────
-  const selectedPerfume = mockPerfumes.find((p) => p.id === selectedPerfumeId);
+  const selectedPerfume = mockPerfumes.find((perfume) => perfume.id === selectedPerfumeId);
   const showBottomNav = BOTTOM_NAV_SCREENS.includes(screen);
   const variants = useMemo(() => getVariants(transitionType), [transitionType]);
 

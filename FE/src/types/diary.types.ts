@@ -44,4 +44,6 @@ export interface TastingLogEntry {
   photoUrl?: string;
 }
 
+export type TastingLog = TastingLogEntry;
+
 export type AnyDiaryEntry = DiaryEntry | TastingLogEntry;

@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
 import { createNavigationSlice, type NavigationState }         from './navigation.store';
 import { createAuthSlice, type AuthState }                     from './auth.store';
 import { createUserSlice, type UserState }                     from './user.store';
@@ -14,16 +15,28 @@ export type AppState =
   & RecommendationState
   & DiaryState;
 
-export const useAppStore = create<AppState>()((...a) => ({
-  ...createNavigationSlice(...a),
-  ...createAuthSlice(...a),
-  ...createUserSlice(...a),
-  ...createPerfumeSlice(...a),
-  ...createRecommendationSlice(...a),
-  ...createDiarySlice(...a),
-}));
+export const useAppStore = create<AppState>()(
+  persist(
+    (...a) => ({
+      ...createNavigationSlice(...a),
+      ...createAuthSlice(...a),
+      ...createUserSlice(...a),
+      ...createPerfumeSlice(...a),
+      ...createRecommendationSlice(...a),
+      ...createDiarySlice(...a),
+    }),
+    {
+      name: 'fragrance-auth-store',
+      storage: createJSONStorage(() => localStorage),
+      partialize: (state) => ({
+        hasOnboarded: state.hasOnboarded,
+        isAuthenticated: state.isAuthenticated,
+        accessToken: state.accessToken,
+      }),
+    },
+  ),
+);
 
-// 도메인별 선택자 — 컴포넌트에서 필요한 slice만 구독
 export const useNavigationStore = () =>
   useAppStore((s) => ({
     screen: s.screen, prevScreen: s.prevScreen, transitionType: s.transitionType,
