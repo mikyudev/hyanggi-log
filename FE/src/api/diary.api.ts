@@ -20,15 +20,9 @@ export const diaryApi = {
   getEntry: (diaryId: number) =>
     apiClient.get<GetDiaryDetailResponse>(`/api/v1/diaries/${diaryId}`),
 
-  /** 일기 작성 (multipart/form-data) */
-  createEntry: (body: DiaryCreateBody, images?: File[]) => {
-    const formData = new FormData();
-    formData.append('diary', JSON.stringify(body));
-    if (images) {
-      images.forEach((file) => formData.append('images', file));
-    }
-    return apiClient.post<CreateDiaryResponse>('/api/v1/diaries', formData);
-  },
+  /** 일기 작성 - 이미지는 S3에 업로드 후 파일명만 전달 */
+  createEntry: (body: DiaryCreateBody) =>
+    apiClient.post<CreateDiaryResponse>('/api/v1/diaries', body),
 
   // ── 시향 일기 ────────────────────────────────────────────
 

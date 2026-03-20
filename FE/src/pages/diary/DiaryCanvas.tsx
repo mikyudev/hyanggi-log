@@ -21,7 +21,7 @@ export interface DiaryFormData {
   perfume: PerfumeListItem | null;
   tags: string[];
   photoUrl: string | null;
-  photoFiles?: File[];
+  imageNames?: string[];
 }
 
 // ─── 스티커 팩 ────────────────────────────────────────
@@ -566,14 +566,12 @@ export function DiaryCanvas({ formData, onBack }: DiaryCanvasProps) {
 
   // 저장
   const handleSave = async () => {
-    await createDiary(
-      {
-        title: formData.note.slice(0, 30) || '오늘의 향',
-        content: formData.note,
-        perfumeId: formData.selectedPerfumeId ?? 0,
-      },
-      formData.photoFiles,
-    );
+    await createDiary({
+      title: formData.note.slice(0, 30) || '오늘의 향',
+      content: formData.note,
+      perfumeId: formData.selectedPerfumeId ?? 0,
+      imageNames: formData.imageNames,
+    });
     navigateTo('diary');
   };
 
