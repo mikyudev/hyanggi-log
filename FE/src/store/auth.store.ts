@@ -1,17 +1,32 @@
-import type { StateCreator } from 'zustand';
-import { authApi } from '../api';
-import { setApiAccessToken } from '../api/client';
-import type { LoginRequest, SignupDraft } from '../types/auth.types';
+import type { StateCreator } from "zustand";
+import { authApi } from "../api";
 
-const AUTH_STORAGE_KEY = 'scentlog.auth';
+const AUTH_STORAGE_KEY = "scentlog.auth";
 
 type PersistedAuthState = {
   accessToken: string | null;
   hasOnboarded: boolean;
 };
 
+export interface LoginRequest {
+  id: string;
+  password: string;
+}
+
+export interface SignupDraft {
+  id: string;
+  password: string;
+  nickname: string;
+}
+
+export interface SignupPayload {
+  birthYear?: number;
+  age?: string;
+  gender: string;
+}
+
 function readPersistedAuthState(): PersistedAuthState {
-  if (typeof window === 'undefined') {
+  if (typeof window === "undefined") {
     return {
       accessToken: null,
       hasOnboarded: false,
@@ -31,7 +46,8 @@ function readPersistedAuthState(): PersistedAuthState {
     const parsed = JSON.parse(stored) as Partial<PersistedAuthState>;
 
     return {
-      accessToken: typeof parsed.accessToken === 'string' ? parsed.accessToken : null,
+      accessToken:
+        typeof parsed.accessToken === "string" ? parsed.accessToken : null,
       hasOnboarded: parsed.hasOnboarded === true,
     };
   } catch {
@@ -44,17 +60,59 @@ function readPersistedAuthState(): PersistedAuthState {
 }
 
 function persistAuthState(state: PersistedAuthState) {
-  if (typeof window === 'undefined') {
-    return;
-  }
-
+  if (typeof window === "undefined") return;
   window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(state));
 }
 
-const initialPersistedAuthState = readPersistedAuthState();
+function toApiGender(gender: string): "FEMALE" | "MALE" | "NONE" {
+  const normalized = gender.trim().toLowerCase();
 
-// Keep the API client aligned with persisted auth before any bootstrap requests run.
-setApiAccessToken(initialPersistedAuthState.accessToken);
+  if (
+    normalized === "female" ||
+    normalized === "여성" ||
+    normalized === "여자"
+  ) {
+    return "FEMALE";
+  }
+
+  if (normalized === "male" || normalized === "남성" || normalized === "남자") {
+    return "MALE";
+  }
+
+  return "NONE";
+}
+
+function extractAccessToken(response: unknown): string {
+  if (!response || typeof response !== "object") {
+    throw new Error("로그인 응답이 올바르지 않습니다.");
+  }
+
+  const directToken =
+    "accessToken" in response && typeof response.accessToken === "string"
+      ? response.accessToken
+      : null;
+
+  if (directToken) {
+    return directToken;
+  }
+
+  const wrappedData =
+    "data" in response && response.data && typeof response.data === "object"
+      ? response.data
+      : null;
+
+  if (
+    wrappedData &&
+    "accessToken" in wrappedData &&
+    typeof wrappedData.accessToken === "string"
+  ) {
+    return wrappedData.accessToken;
+  }
+
+  throw new Error("accessToken을 찾을 수 없습니다.");
+}
+
+const initialPersistedAuthState = readPersistedAuthState();
 
 export interface AuthState {
   hasOnboarded: boolean;
@@ -71,17 +129,20 @@ export interface AuthState {
   clearSignupDraft: () => void;
   bootstrapAuth: () => Promise<void>;
   login: (body: LoginRequest) => Promise<void>;
-  signup: (payload: { age: string; gender: string }) => Promise<void>;
+  signup: (payload: SignupPayload) => Promise<void>;
   logout: () => Promise<void>;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const createAuthSlice: StateCreator<any, [], [], AuthState> = (set, get) => ({
+export const createAuthSlice: StateCreator<any, [], [], AuthState> = (
+  set,
+  get,
+) => ({
   hasOnboarded: initialPersistedAuthState.hasOnboarded,
-  isAuthenticated: false,
+  isAuthenticated: Boolean(initialPersistedAuthState.accessToken),
   accessToken: initialPersistedAuthState.accessToken,
   signupDraft: null,
-  isAuthReady: initialPersistedAuthState.accessToken === null,
+  isAuthReady: true,
   isBootstrappingAuth: false,
 
   setHasOnboarded: (value: boolean) => {
@@ -93,13 +154,13 @@ export const createAuthSlice: StateCreator<any, [], [], AuthState> = (set, get) 
   },
 
   setAuthenticated: (token: string) => {
-    setApiAccessToken(token);
     set({
       accessToken: token,
       isAuthenticated: true,
       isAuthReady: true,
       isBootstrappingAuth: false,
     });
+
     persistAuthState({
       accessToken: token,
       hasOnboarded: get().hasOnboarded,
@@ -109,7 +170,6 @@ export const createAuthSlice: StateCreator<any, [], [], AuthState> = (set, get) 
   clearAuthState: () => {
     const { hasOnboarded } = get();
 
-    setApiAccessToken(null);
     set({
       accessToken: null,
       isAuthenticated: false,
@@ -117,26 +177,35 @@ export const createAuthSlice: StateCreator<any, [], [], AuthState> = (set, get) 
       isAuthReady: true,
       isBootstrappingAuth: false,
     });
+
     persistAuthState({
       accessToken: null,
       hasOnboarded,
     });
-    get().resetMyPageState();
+
+    if (typeof get().resetProfile === "function") {
+      get().resetProfile();
+    }
+
+    if (typeof get().resetMyPageState === "function") {
+      get().resetMyPageState();
+    }
   },
 
-  setSignupDraft: (draft: SignupDraft) => set({ signupDraft: draft }),
+  setSignupDraft: (draft: SignupDraft) => {
+    set({ signupDraft: draft });
+  },
 
-  clearSignupDraft: () => set({ signupDraft: null }),
+  clearSignupDraft: () => {
+    set({ signupDraft: null });
+  },
 
   bootstrapAuth: async () => {
-    if (get().isBootstrappingAuth) {
-      return;
-    }
+    if (get().isBootstrappingAuth) return;
 
     const token = get().accessToken;
 
     if (!token) {
-      setApiAccessToken(null);
       set({
         isAuthenticated: false,
         isAuthReady: true,
@@ -145,84 +214,78 @@ export const createAuthSlice: StateCreator<any, [], [], AuthState> = (set, get) 
       return;
     }
 
-    setApiAccessToken(token);
     set({
-      isAuthReady: false,
-      isBootstrappingAuth: true,
-    });
-
-    try {
-      await get().fetchMe();
-      set({
-        isAuthenticated: true,
-        isAuthReady: true,
-        isBootstrappingAuth: false,
-      });
-      persistAuthState({
-        accessToken: token,
-        hasOnboarded: get().hasOnboarded,
-      });
-    } catch {
-      get().clearAuthState();
-      get().resetProfile();
-    }
-  },
-
-  login: async (body: LoginRequest) => {
-    const response = await authApi.login(body);
-    const token = response.data.accessToken;
-
-    get().setAuthenticated(token);
-    set({
-      hasOnboarded: true,
-      signupDraft: null,
+      isAuthenticated: true,
       isAuthReady: true,
       isBootstrappingAuth: false,
     });
+
     persistAuthState({
       accessToken: token,
-      hasOnboarded: true,
+      hasOnboarded: get().hasOnboarded,
+    });
+  },
+
+  login: async (body: LoginRequest) => {
+    set({
+      isBootstrappingAuth: true,
+      isAuthReady: false,
     });
 
     try {
-      await get().fetchMe();
+      const loginApi = authApi.login as unknown as (
+        payload: LoginRequest,
+      ) => Promise<unknown>;
+      const response = await loginApi(body);
+      const accessToken = extractAccessToken(response);
+
+      get().setAuthenticated(accessToken);
     } catch (error) {
       get().clearAuthState();
-      get().resetProfile();
       throw error;
+    } finally {
+      set({
+        isBootstrappingAuth: false,
+        isAuthReady: true,
+      });
     }
   },
 
-  signup: async ({ age, gender }: { age: string; gender: string }) => {
-    const draft = get().signupDraft as SignupDraft | null;
+  signup: async ({ birthYear, gender }: SignupPayload) => {
+    const draft = get().signupDraft;
 
     if (!draft) {
-      throw new Error('회원가입 정보가 없어요. 다시 입력해 주세요.');
+      throw new Error("회원가입 초안 정보가 없어요. 다시 입력해 주세요.");
     }
 
-    await authApi.signup({
+    if (typeof birthYear !== "number") {
+      throw new Error("출생연도 정보가 없어 회원가입을 완료할 수 없어요.");
+    }
+
+    const signupPayload = {
       id: draft.id,
       password: draft.password,
       nickname: draft.nickname,
-      age,
-      gender,
-    });
+      birthYear,
+      gender: toApiGender(gender),
+    };
+
+    const signupApi = authApi.signup as unknown as (
+      payload: typeof signupPayload,
+    ) => Promise<unknown>;
+
+    await signupApi(signupPayload);
 
     set({
-      hasOnboarded: true,
       signupDraft: null,
     });
-    persistAuthState({
-      accessToken: get().accessToken,
-      hasOnboarded: true,
-    });
 
-    get().updateProfile({
-      nickname: draft.nickname,
-      age,
-      ageRange: age,
-      gender,
-    });
+    if (typeof get().updateProfile === "function") {
+      get().updateProfile({
+        nickname: draft.nickname,
+        gender,
+      });
+    }
   },
 
   logout: async () => {
@@ -236,7 +299,6 @@ export const createAuthSlice: StateCreator<any, [], [], AuthState> = (set, get) 
       logoutError = error;
     } finally {
       get().clearAuthState();
-      get().resetProfile();
     }
 
     if (logoutError) {

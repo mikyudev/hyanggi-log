@@ -1,4 +1,4 @@
-export { apiClient, setApiAccessToken } from "./client";
+export { apiClient } from "./client";
 export { authApi } from "./auth.api";
 export { userApi } from "./user.api";
 export { myApi } from "./my.api";
