@@ -31,7 +31,7 @@ export function DiaryWrite() {
   const [tags, setTags] = useState<string[]>([]);
   // 사진 최대 3개
   const [photoUrls, setPhotoUrls] = useState<string[]>([]);
-  const [photoFiles, setPhotoFiles] = useState<File[]>([]);
+  const [imageNames, setImageNames] = useState<string[]>([]);
   const [showPerfumeSheet, setShowPerfumeSheet] = useState(false);
   const [perfumeSearch, setPerfumeSearch] = useState('');
   const [perfumeFilter, setPerfumeFilter] = useState<'all' | 'saved' | 'collection'>('all');
@@ -74,20 +74,25 @@ export function DiaryWrite() {
   const handlePhotoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file && photoUrls.length < 3) {
+      // 미리보기용 data URL
       const reader = new FileReader();
       reader.onloadend = () => {
         setPhotoUrls(prev => [...prev, reader.result as string]);
-        setPhotoFiles(prev => [...prev, file]);
       };
       reader.readAsDataURL(file);
+      // S3 업로드 후 파일명 저장
+      import('../../api/s3').then(({ uploadImageToS3 }) => {
+        uploadImageToS3(file).then(fileName => {
+          setImageNames(prev => [...prev, fileName]);
+        });
+      });
     }
-    // input 초기화 (같은 파일 재선택 허용)
     e.target.value = '';
   };
 
   const removePhoto = (idx: number) => {
     setPhotoUrls(prev => prev.filter((_, i) => i !== idx));
-    setPhotoFiles(prev => prev.filter((_, i) => i !== idx));
+    setImageNames(prev => prev.filter((_, i) => i !== idx));
   };
 
   const handleAiEnhance = useCallback(async () => {
@@ -107,7 +112,7 @@ export function DiaryWrite() {
     perfume: selectedPerfumes[0] ?? null,
     tags,
     photoUrl: photoUrls[0] ?? null,
-    photoFiles,
+    imageNames,
   };
 
   if (stage === 'canvas') {

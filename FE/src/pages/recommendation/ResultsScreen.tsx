@@ -362,7 +362,7 @@ export function ResultsScreen() {
   };
 
   const heroHistoricalResult = historyDetail?.results[0] ?? null;
-  const restHistoricalResults = heroHistoricalResult ? historyDetail?.results.slice(1) ?? [] : [];
+  const restHistoricalResults = heroHistoricalResult ? historyDetail?.results.slice(1, 3) ?? [] : [];
 
   return (
     <div className="w-full h-full flex flex-col" style={{ background: '#FAFAF8' }}>

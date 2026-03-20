@@ -208,11 +208,30 @@ async function handleMockRequest(input: RequestInfo | URL, init?: RequestInit): 
   }
 
   // ── Recommendations ───────────────────────────────────────────────────────
-  if (url.includes('/api/v1/recommendations/text') && method === 'POST') {
-    return ok({ id: 'rec-001', date: new Date().toISOString().slice(0, 10), emotionText: '봄날 산책할 때 어울리는 향수', conditions: { season: '봄', gender: '남성', ageRange: '20대', mood: ['청량한', '우디'] }, resultIds: ['1', '2'] });
+  if (url.includes('/api/v1/recommend/text') && method === 'POST') {
+    const body = await parseBody(init);
+    return ok({
+      createTime: new Date().toISOString(),
+      input: { age: String(body.age ?? '20대'), keyword: String(body.keyword ?? '') },
+      results: dummyPerfumes.slice(0, 3).map((p) => ({
+        perfumeId: p.perfumeId, image: p.image, brand: p.brand, name: p.name,
+        accords: p.accords,
+        notes: { top: ['Lemon', 'Mint'], middle: ['Jasmine'], base: ['Cedar'], single: [] },
+        reason: '키워드와 분위기가 잘 어울리는 향수입니다.',
+      })),
+    });
   }
-  if (url.includes('/api/v1/recommendations/photo') && method === 'POST') {
-    return ok({ id: 'rec-002', date: new Date().toISOString().slice(0, 10), emotionText: '사진 기반 추천', conditions: { gender: '남성', mood: ['신선한'] }, resultIds: ['3'] });
+  if (url.includes('/api/v1/recommend/image') && method === 'POST') {
+    return ok({
+      createTime: new Date().toISOString(),
+      input: { image: 'uploaded_image.jpg' },
+      results: dummyPerfumes.slice(1, 4).map((p) => ({
+        perfumeId: p.perfumeId, image: p.image, brand: p.brand, name: p.name,
+        accords: p.accords,
+        notes: { top: ['Bergamot'], middle: ['Rose'], base: ['Musk'], single: [] },
+        reason: '이미지의 분위기와 잘 어울리는 향수입니다.',
+      })),
+    });
   }
   if (url.includes('/api/v1/recommendations/history') && method === 'GET') {
     return ok([{ id: 'rec-001', date: '2025-03-15', emotionText: '봄날 산책할 때 어울리는 향수', conditions: { season: '봄', gender: '남성', ageRange: '20대', mood: ['청량한', '우디'] }, resultIds: ['1', '2'] }]);

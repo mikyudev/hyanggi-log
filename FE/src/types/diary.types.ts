@@ -8,11 +8,12 @@ export interface DiaryPageInfo {
 
 // ── Request 타입 ──────────────────────────────────────────
 
-/** 일기 작성 Request (multipart - diary 파트에 JSON.stringify해서 전달) */
+/** 일기 작성 Request */
 export interface DiaryCreateBody {
   title: string;
   content: string;
   perfumeId: number;
+  imageNames?: string[];
 }
 
 /** 시향 일기 작성 Request */
