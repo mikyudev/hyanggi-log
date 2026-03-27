@@ -386,7 +386,7 @@ export function PhotoRecommend() {
 
               <div className="mt-6 p-4 rounded-xl bg-[#F5F3EF]">
                 <p className="text-[#8A8680]" style={{ fontSize: '0.75rem', lineHeight: 1.6 }}>
-                  업로드한 이미지는 추천 분석 용도로만 사용되며, 분석 후 저장되지 않아요. 안심하고 이용해주세요.
+                  업로드한 이미지는 추천 분석 용도로만 사용됩니다.
                 </p>
               </div>
 
